@@ -23,6 +23,9 @@ header{background:var(--or);color:var(--ink);padding:10px 14px;padding-top:calc(
 #rail a{flex:none;padding:6px 14px;border-radius:18px;border:1.5px solid var(--rl);color:var(--tx);text-decoration:none;font-weight:600;font-size:14px}
 #rail a.on{background:var(--ink);color:var(--or);border-color:var(--ink)}
 [data-t=dark] #rail a.on{background:var(--or);color:var(--ink);border-color:var(--or)}
+#cwarn,.cwa{padding:10px 12px;border-radius:12px;background:#fff3cd;color:#664d03;font-weight:600;font-size:14px;line-height:1.6}
+#cwarn{margin:10px 14px 0}.cwa{margin:8px 0}
+[data-t=dark] #cwarn,[data-t=dark] .cwa{background:#3a2d0a;color:#ffd77a}
 main{max-width:980px;margin:0 auto;padding:0 14px}
 section{scroll-margin-top:62px;content-visibility:auto;contain-intrinsic-size:auto 500px}
 h2{font-size:20px;font-weight:800;margin:22px 0 8px}
@@ -80,6 +83,7 @@ footer a.pbx:active{background:var(--or);color:var(--ink)}
   <button class="hb" onclick="openCart()" aria-label="cart">🛒<span id="cnt" hidden>0</span></button>
 </header>
 <div class="pop" id="pp"><button onclick="setL()" id="bl"></button><button onclick="setT()" id="bt"></button></div>
+<div id="cwarn" hidden></div>
 <nav id="rail"></nav>
 <main id="menu"></main>
 <footer id="ft"></footer>
@@ -99,13 +103,16 @@ const ls={g(k){try{return JSON.parse(localStorage.getItem(k))}catch(e){return nu
 const ss={g(k){try{return JSON.parse(sessionStorage.getItem(k))}catch(e){return null}},s(k,v){try{sessionStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
 ['eb_cart2','eb_nm','eb_ph','eb_order'].forEach(k=>{try{localStorage.removeItem(k)}catch(e){}});
 const T={
-ar:{cur:'ج',en:'English',dk:'الوضع الداكن',lt:'الوضع الفاتح',cart:'السلة',add:'أضف للسلة',notes:'ملاحظة على الصنف (اختياري)',extras:'إضافات',empty:'السلة فارغة',sub:'المجموع',dis:'خصم',tax:'ضريبة',total:'الإجمالي',name:'الاسم',ph:'رقم الموبايل',on:'ملاحظات على الطلب',more:'إضافة ملاحظات على الطلب',badname:'اكتب اسمك',sent:'تم إرسال طلبك',sent2:'سنجهّز طلبك وتستلمه من المطعم.',ok:'تم',send:'إرسال الطلب',pick:'الاستلام من المطعم فقط',badph:'اكتب رقم موبايل صحيح',err:'حدث خطأ، حاول مرة أخرى',view:'عرض السلة',addr:'العنوان',fb:'فيسبوك',
+ar:{cur:'ج',en:'English',dk:'الوضع الداكن',lt:'الوضع الفاتح',cart:'السلة',add:'أضف للسلة',notes:'ملاحظة على الصنف (اختياري)',extras:'إضافات',empty:'السلة فارغة',sub:'المجموع',dis:'خصم',tax:'ضريبة',total:'الإجمالي',name:'الاسم',ph:'رقم الموبايل',on:'ملاحظات على الطلب',more:'إضافة ملاحظات على الطلب',badname:'اكتب اسمك',sent:'تم إرسال طلبك',sent2:'سنجهّز طلبك وتستلمه من المطعم.',ok:'تم',cwarn:'⚠️ الكاشير غير متصل الآن (قد تكون هناك مشكلة في الاتصال). للطلب العاجل يُفضّل الاتصال بنا هاتفياً. وإذا أرسلت طلبك سيُحفظ ويصلنا فور عودة الكاشير.',send:'إرسال الطلب',pick:'الاستلام من المطعم فقط',badph:'اكتب رقم موبايل صحيح',err:'حدث خطأ، حاول مرة أخرى',view:'عرض السلة',addr:'العنوان',fb:'فيسبوك',
 st_new:'تم استلام طلبك',st_accepted:'تم قبول طلبك',st_preparing:'جاري التحضير',st_ready:'جاهز للاستلام',st_done:'تم التسليم',st_cancelled:'تم إلغاء الطلب',order:'طلب رقم'},
-en:{cur:'EGP',en:'عربي',dk:'Dark mode',lt:'Light mode',cart:'Cart',add:'Add to cart',notes:'Item note (optional)',extras:'Extras',empty:'Your cart is empty',sub:'Subtotal',dis:'Discount',tax:'Tax',total:'Total',name:'Name',ph:'Mobile number',on:'Order notes',more:'Add order notes',badname:'Enter your name',sent:'Your order was sent',sent2:'We will prepare it for pickup at the restaurant.',ok:'OK',send:'Send order',pick:'Pickup from the restaurant only',badph:'Enter a valid mobile number',err:'Something went wrong, try again',view:'View cart',addr:'Address',fb:'Facebook',
+en:{cur:'EGP',en:'عربي',dk:'Dark mode',lt:'Light mode',cart:'Cart',add:'Add to cart',notes:'Item note (optional)',extras:'Extras',empty:'Your cart is empty',sub:'Subtotal',dis:'Discount',tax:'Tax',total:'Total',name:'Name',ph:'Mobile number',on:'Order notes',more:'Add order notes',badname:'Enter your name',sent:'Your order was sent',sent2:'We will prepare it for pickup at the restaurant.',ok:'OK',cwarn:'⚠️ Our cashier is offline right now (there may be a connection problem). For an urgent order please call us. If you send your order it will be saved and reach us as soon as the cashier is back.',send:'Send order',pick:'Pickup from the restaurant only',badph:'Enter a valid mobile number',err:'Something went wrong, try again',view:'View cart',addr:'Address',fb:'Facebook',
 st_new:'Order received',st_accepted:'Order accepted',st_preparing:'Being prepared',st_ready:'Ready for pickup',st_done:'Delivered',st_cancelled:'Order cancelled',order:'Order #'}
 };
 let L=ls.g('eb_l')||'ar',cats=[],items=[],periods=[],sales={},info={},cart=ss.g('eb_cart2')||[],q=1,cur=null;
 const t=k=>T[L][k];
+let CASH=null;
+async function chkCashier(){try{CASH=(await rpc('cashier_online'))===true}catch(e){return}showWarn()}
+function showWarn(){const w=$('#cwarn');w.textContent=t('cwarn');w.hidden=CASH!==false}
 const cn=c=>esc(L=='ar'?c.name_ar:(c.name_en||c.name_ar));
 const fm=n=>+(+n).toFixed(2);
 const r2=n=>Math.round(n*100)/100;
@@ -140,7 +147,7 @@ function render(){
   $('#menu').innerHTML=shown.map(c=>`<section id="c_${c.id}" data-c="${c.id}"><h2>${cn(c)}</h2><div class="ls">`+items.filter(i=>i.category_id==c.id).map(i=>`<div class="it" onclick="openItem('${i.id}')"><div class="t"><b>${esc(i.name_ar)}</b>${i.is_new?'<span class="nw">NEW</span>':''}${i.description?`<div class="d">${esc(i.description)}</div>`:''}</div><div class="pr">${priceHtml(i)}</div><button class="pl" aria-label="add">+</button></div>`).join('')+`</div></section>`).join('');
   const ph=(info.phones||[]).map(p=>`<a class="pbx" href="tel:${esc(p)}">📞 ${esc(p)}</a>`).join('');
   $('#ft').innerHTML=`<div class="cl">${L=='ar'?'اتصل بنا':'Call us'}</div><div class="ph">${ph}</div><div style="margin-top:10px">📍 ${esc(info.address)}</div>${info.facebook?`<div><a href="${esc(info.facebook)}" target="_blank" rel="noopener">${t('fb')}</a></div>`:''}`;
-  badge();watch();
+  badge();watch();showWarn();
 }
 let io;
 function watch(){
@@ -179,7 +186,7 @@ function openCart(){
   const o=$('#cb');
   if(!cart.length){o.innerHTML=`<h3>${t('cart')}</h3><p class="d">${t('empty')}</p>`;$('#c').classList.add('on');return}
   const x=totals();
-  o.innerHTML=`<h3>${t('cart')}</h3>`+cart.map((l,n)=>{const i=item(l.id);return `<div class="ln"><div class="n">${esc(i.name_ar)}<small>${esc(l.notes)}</small></div><div class="q"><button onclick="chg(${n},-1)">−</button>${l.qty}<button onclick="chg(${n},1)">+</button></div><b>${fm(eff(i)*l.qty)}</b></div>`}).join('')+
+  o.innerHTML=`<h3>${t('cart')}</h3>`+(CASH===false?`<div class="cwa">${t('cwarn')}</div>`:'')+cart.map((l,n)=>{const i=item(l.id);return `<div class="ln"><div class="n">${esc(i.name_ar)}<small>${esc(l.notes)}</small></div><div class="q"><button onclick="chg(${n},-1)">−</button>${l.qty}<button onclick="chg(${n},1)">+</button></div><b>${fm(eff(i)*l.qty)}</b></div>`}).join('')+
   (x.d||x.x?`<div class="sm"><span>${t('sub')}</span><span>${fm(x.s)}</span></div>`:'')+(x.d?`<div class="sm"><span>${t('dis')}</span><span>−${fm(x.d)}</span></div>`:'')+(x.x?`<div class="sm"><span>${t('tax')}</span><span>${fm(x.x)}</span></div>`:'')+
   `<div class="tt"><span>${t('total')}</span><span>${fm(x.t)} ${t('cur')}</span></div>
   <div class="d">🥡 ${t('pick')}</div>
@@ -212,7 +219,7 @@ async function load(){
 (async()=>{
   setT(ls.g('eb_t')||(matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light'));
   try{await load()}catch(e){}
-  render();
+  render();chkCashier();setInterval(chkCashier,20000);
   setTimeout(()=>$('#sp').classList.add('off'),500);
   /* pick up price and offer changes without a reload */
   setInterval(async()=>{if(document.hidden)return;try{await load();render()}catch(e){}},60000);

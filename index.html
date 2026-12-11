@@ -111,8 +111,8 @@ st_new:'Order received',st_accepted:'Order accepted',st_preparing:'Being prepare
 let L=ls.g('eb_l')||'ar',cats=[],items=[],periods=[],sales={},info={},cart=ss.g('eb_cart2')||[],q=1,cur=null;
 const t=k=>T[L][k];
 let CASH=null;
-async function chkCashier(){try{CASH=(await rpc('cashier_online'))===true}catch(e){return}showWarn()}
-function showWarn(){const w=$('#cwarn');w.textContent=t('cwarn');w.hidden=CASH!==false}
+async function chkCashier(){try{CASH=(await rpc('cashier_online'))===true}catch(e){CASH=false}showWarn()}
+function showWarn(){const w=$('#cwarn');if(w){w.textContent=t('cwarn');w.hidden=CASH!==false}document.querySelectorAll('.cwa').forEach(x=>x.hidden=CASH!==false)}
 const cn=c=>esc(L=='ar'?c.name_ar:(c.name_en||c.name_ar));
 const fm=n=>+(+n).toFixed(2);
 const r2=n=>Math.round(n*100)/100;
@@ -219,7 +219,11 @@ async function load(){
 (async()=>{
   setT(ls.g('eb_t')||(matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light'));
   try{await load()}catch(e){}
-  render();chkCashier();setInterval(chkCashier,20000);
+  render();chkCashier();
+  setInterval(()=>{if(!document.hidden)chkCashier()},5000);
+  window.addEventListener('online',chkCashier);
+  window.addEventListener('offline',()=>{CASH=false;showWarn()});
+  document.addEventListener('visibilitychange',()=>{if(!document.hidden)chkCashier()});
   setTimeout(()=>$('#sp').classList.add('off'),500);
   /* pick up price and offer changes without a reload */
   setInterval(async()=>{if(document.hidden)return;try{await load();render()}catch(e){}},60000);
